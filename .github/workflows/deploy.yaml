@@ -62,6 +62,20 @@ jobs:
 
           docker compose ps
 
+      - name: Clean up old UNU images
+        if: success()
+        continue-on-error: true
+        run: |
+          echo "== Before cleanup"
+          docker system df
+
+          docker image prune -f \
+            --filter "label=com.unu.project=unu" \
+            --filter "until=72h"
+
+          echo "== After cleanup"
+          docker system df
+
       - name: Notify Slack on success
         if: success()
         run: |
